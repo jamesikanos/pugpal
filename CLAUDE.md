@@ -187,6 +187,13 @@ bootc status
 
 - **Fedora:** change the `FROM ...:45` tag, check every COPR/third-party repo
   has the new release (`$releasever` in repo files), build, test in the VM.
+- **Bump Fedora within about a month of a new release.** Fedora itself keeps
+  a release alive until ~4 weeks after the one after next ships, but Universal
+  Blue only builds the previous release (`gts`) for a short while after a new
+  one: `silverblue-main:44` stopped on 2026-12-04, about a month after 45
+  shipped. After that our daily build sits on a frozen base and gets no
+  Fedora fixes at all, kernel included (see 2026-12-21). Next: Fedora 46,
+  expected around April-May 2027; move to `:46` within a month of it.
 - **Hyprland:** change `'hyprland-0.57*'` in `10-desktop.sh` (and the check in
   `tests/check-image.sh`) after the user
   config is migrated; test in the VM first.
@@ -348,6 +355,13 @@ PugPal is a personal project, not a FieldPal product.
 
 Dated entries, newest first. What broke, why, what fixed it.
 
+- **2026-12-21** - Daily builds had silently stayed on kernel 7.3.6 since
+  2026-12-04: Universal Blue switched off its Fedora 44 (`gts`) builds
+  (`build-gts.yml` runs only while `BUILD_GTS` is on), so `silverblue-main:44`
+  froze while Fedora 44 itself kept shipping fixes. Found while checking Dirty
+  Wrap (CVE-2026-145930, fixed in 7.3.9). Moved to `:45` (PR #29). Check
+  `skopeo inspect docker://ghcr.io/ublue-os/silverblue-main:<tag>`'s
+  `Created` date if the kernel looks stuck.
 - **2026-11-03** - **kdump never armed on installed machines** (`mkdumprd: failed to make
   kdump initrd` on every boot since crashkernel was set). kdump-utils 1.0.61, with no target
   in `/etc/kdump.conf`, finds `/var/crash`'s device by looking for the btrfs top-level mount
