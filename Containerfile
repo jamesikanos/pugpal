@@ -1,7 +1,7 @@
 # v4l2loopback (virtual cameras) comes prebuilt from Universal Blue's akmods,
 # which only fits one exact kernel: the Justfile passes the tag matching the
 # base image's kernel. (The default floats; dnf fails loudly on a mismatch.)
-ARG AKMODS_IMAGE=ghcr.io/ublue-os/akmods:main-44
+ARG AKMODS_IMAGE=ghcr.io/ublue-os/akmods:main-45
 FROM ${AKMODS_IMAGE} AS akmods
 
 # Allow build scripts to be referenced without being copied into the final image
@@ -13,7 +13,7 @@ COPY system_files /system_files
 # base (and so the same Qt) as the final image. Only the RPM is carried over -
 # not the -debuginfo/-debugsource subpackages (~140 MB), hence [0-9]: the
 # version right after the name.
-FROM ghcr.io/ublue-os/silverblue-main:44 AS quickshell-builder
+FROM ghcr.io/ublue-os/silverblue-main:45 AS quickshell-builder
 COPY build_files/quickshell/quickshell.spec /tmp/quickshell.spec
 RUN --mount=type=cache,dst=/var/cache \
     dnf5 -y install rpm-build 'dnf5-command(builddep)' && \
@@ -28,7 +28,7 @@ RUN --mount=type=cache,dst=/var/cache \
 # pugrec's transcripts (AMD via RADV, no ROCm/CUDA). Not packaged in Fedora.
 # Static ggml, so only the binary is carried over. GGML_NATIVE=OFF: CI's CPU is
 # not ours; x86-64-v3 (AVX2/FMA) for the CPU fallback instead.
-FROM ghcr.io/ublue-os/silverblue-main:44 AS whisper-builder
+FROM ghcr.io/ublue-os/silverblue-main:45 AS whisper-builder
 ARG WHISPER_VERSION=1.9.4
 ARG WHISPER_SHA256=57e280cee375ab02425b806ad5146b99f6eb9357e3c2b31357c8a6af2e2e44ae
 RUN --mount=type=cache,dst=/var/cache \
@@ -50,7 +50,7 @@ RUN --mount=type=cache,dst=/var/cache \
 # tooling) plus stock GNOME/GDM, which is PugPal's fallback session next to
 # Hyprland. Plain base-main has no desktop at all. Pinned to the Fedora major;
 # bump it on purpose.
-FROM ghcr.io/ublue-os/silverblue-main:44
+FROM ghcr.io/ublue-os/silverblue-main:45
 
 ### IMMUTABLE /opt
 ## Fedora atomic symlinks /opt -> /var/opt, so anything an RPM writes there at

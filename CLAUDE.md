@@ -20,7 +20,7 @@ in the gitignored `local/machine.md`.
 
 | Decision | Why |
 | --- | --- |
-| `ghcr.io/ublue-os/silverblue-main:44` as base | ublue's base-main stack (codecs via negativo17, ujust, distrobox, signing policy) **plus stock GNOME/GDM**. Plain `base-main` has no desktop at all - verified by inspecting the image, not assumed. GNOME stays as the fallback session. |
+| `ghcr.io/ublue-os/silverblue-main:45` as base | ublue's base-main stack (codecs via negativo17, ujust, distrobox, signing policy) **plus stock GNOME/GDM**. Plain `base-main` has no desktop at all - verified by inspecting the image, not assumed. GNOME stays as the fallback session. |
 | ublue `image-template` (Containerfile + shell) | Universal Blue's recommended path. No abstraction layer over plain podman/dnf; BlueBuild was considered and rejected for that reason. |
 | Hyprland from COPR `sdegler/hyprland` | Fedora's repos have no Hyprland. sdegler's is the maintained successor to solopasha's (which stopped at F43) and builds F44/F45. |
 | Shell: **DankMaterialShell** on **Quickshell** | One QML shell (bar, launcher, notifications, lock screen, OSDs, polkit agent) themed from one palette. DMS chosen over Caelestia/end-4: official Fedora packaging, most complete, built to be themed. (Noctalia left Quickshell in 2026.) |
@@ -31,13 +31,13 @@ in the gitignored `local/machine.md`.
 | Steam from negativo17 `fedora-steam` | The base ships negativo17 multimedia and **no RPM Fusion** (the template's comment claiming otherwise is stale). One vendor, no codec-stack mixing. |
 | Docker CE, not podman-docker | **Required** - James's devbox workflow. Existing compose workflows expect the real daemon; Podman is still there. Enabled at boot, wheel users auto-added to `docker`. |
 | pugrec's tools in the image, pugrec in the dotfiles | pugrec (James's demo recorder, private repo `jamesikanos/pugrec`) needs whisper-cli (Vulkan) and DeepFilterNet's `deep-filter`, neither in Fedora. Built/pinned here so no distrobox is needed; everything else it calls (wf-recorder, ffmpeg av1_vaapi, python3-evdev, pkexec, quickshell, pactl) was already in the image. The code, its `.venv` and the speech model are installed per user by the dotfiles' `install.sh` (`pugrec setup`). |
-| v4l2loopback from ublue **akmods**, tag matched to the base kernel | Prebuilt kmods (no akmod/compiler in the image). They fit one exact kernel, so the Justfile reads the base image's `ostree.linux` label and passes `AKMODS_IMAGE=...:main-44-<kernel>`; a mismatch fails the build at `dnf install` instead of shipping a module that won't load. |
+| v4l2loopback from ublue **akmods**, tag matched to the base kernel | Prebuilt kmods (no akmod/compiler in the image). They fit one exact kernel, so the Justfile reads the base image's `ostree.linux` label and passes `AKMODS_IMAGE=...:main-45-<kernel>`; a mismatch fails the build at `dnf install` instead of shipping a module that won't load. |
 | Immutable `/opt` (`rm /opt && mkdir /opt`) | Fedora atomic symlinks `/opt -> /var/opt`; files an RPM writes there at build time are lost on deploy. Chrome and 1Password install to `/opt`. Side effect: `/opt` is read-only at runtime - put user-installed stuff in `~/.local` or `/usr/local` (= `/var/usrlocal`, writable). |
 
 ## Layout
 
 ```
-Containerfile            builder stages (quickshell RPM, whisper-cli), FROM silverblue-main:44, immutable /opt, runs build.sh, bootc lint
+Containerfile            builder stages (quickshell RPM, whisper-cli), FROM silverblue-main:45, immutable /opt, runs build.sh, bootc lint
 image-template.env       IMAGE_NAME=pugpal, REPO_ORGANIZATION=jamesikanos
 Justfile                 upstream template recipes (build, rechunk, qcow2, vm)
 build_files/
@@ -185,7 +185,7 @@ bootc status
 
 ## Version bumps
 
-- **Fedora:** change the `FROM ...:44` tag, check every COPR/third-party repo
+- **Fedora:** change the `FROM ...:45` tag, check every COPR/third-party repo
   has the new release (`$releasever` in repo files), build, test in the VM.
 - **Hyprland:** change `'hyprland-0.57*'` in `10-desktop.sh` (and the check in
   `tests/check-image.sh`) after the user
