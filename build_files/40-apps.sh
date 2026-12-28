@@ -27,7 +27,6 @@ dnf5 -y install \
     1password \
     1password-cli \
     coolercontrold \
-    obs-studio \
     lm_sensors \
     lsp-plugins-ladspa \
     kexec-tools \

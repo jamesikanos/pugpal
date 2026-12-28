@@ -18,9 +18,7 @@ systemctl enable \
 
 for copr in \
     sdegler/hyprland \
-    wehagy/protonplus \
-    codifryed/CoolerControl \
-    zeno/scrcpy; do
+    codifryed/CoolerControl; do
     dnf5 -y copr remove "$copr"
 done
 
@@ -31,7 +29,6 @@ rm -fv \
     /etc/yum.repos.d/vscode.repo \
     /etc/yum.repos.d/google-chrome*.repo \
     /etc/yum.repos.d/1password.repo \
-    /etc/yum.repos.d/protonvpn*.repo \
-    /etc/yum.repos.d/negativo17-steam.repo
+    /etc/yum.repos.d/protonvpn*.repo
 
 dnf5 clean all

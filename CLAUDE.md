@@ -1,7 +1,7 @@
 # PugPal
 
 A personal, image-based Fedora desktop: Universal Blue `silverblue-main` +
-Hyprland + gaming (Lutris/Steam) + dev tooling (Docker CE, VS Code, libvirt).
+Hyprland + gaming (Lutris) + dev tooling (Docker CE, VS Code, libvirt).
 Built as an OCI image from this repo, signed, published to
 `ghcr.io/jamesikanos/pugpal`, and booted with bootc. Named after two pugs,
 Vinnie (black) and Jesse (fawn).
@@ -28,7 +28,7 @@ in the gitignored `local/machine.md`.
 | Renovate only for **Quickshell + cosign**; Dependabot for GitHub Actions | Renovate (Mend-hosted app, installed 2026-10-18; dashboard at developer.mend.io) only does what nothing else does: Quickshell releases and build.yml's `cosign-release`. Base images are off on purpose: the `silverblue-main` tag is the Fedora release (bumped by hand, see Version bumps) and digest pins would freeze the daily Fedora updates. |
 | Hyprland pinned to `0.57*` | Hyprland changes config format/semantics between minors (Lua config `~/.config/hypr/hyprland.lua` since 0.56; 0.57 removed the old hyprlang config entirely). Bump only after the user config is checked against the new version. The COPR keeps only its newest build, so a new upstream minor fails the daily build until the pin is bumped. |
 | Lutris as an **RPM**, not Flatpak | The Flatpak keeps data under `~/.var/app`; the RPM keeps the existing `~/.config/lutris`, `~/.local/share/lutris/runners` (GE-Proton) and the WoW prefix in `~/Games` working untouched. |
-| Steam from negativo17 `fedora-steam` | The base ships negativo17 multimedia and **no RPM Fusion** (the template's comment claiming otherwise is stale). One vendor, no codec-stack mixing. |
+| Steam, ProtonPlus, OBS and scrcpy **not in the image** | Every third-party RPM can run code as root in the build, and a one-person COPR (`zeno/scrcpy`) was deleted 2026-12-24 and broke it. OBS (Flathub) and scrcpy (our own sandboxed Flatpak) come from the dotfiles. The packages Steam's RPM pulled in stay, listed in `20-gaming.sh`: Wine games use the 32-bit graphics stack and `ntsync-autoload`. The base ships negativo17 multimedia and **no RPM Fusion** (the template's comment claiming otherwise is stale). |
 | Docker CE, not podman-docker | **Required** - James's devbox workflow. Existing compose workflows expect the real daemon; Podman is still there. Enabled at boot, wheel users auto-added to `docker`. |
 | pugrec's tools in the image, pugrec in the dotfiles | pugrec (James's demo recorder, private repo `jamesikanos/pugrec`) needs whisper-cli (Vulkan) and DeepFilterNet's `deep-filter`, neither in Fedora. Built/pinned here so no distrobox is needed; everything else it calls (wf-recorder, ffmpeg av1_vaapi, python3-evdev, pkexec, quickshell, pactl) was already in the image. The code, its `.venv` and the speech model are installed per user by the dotfiles' `install.sh` (`pugrec setup`). |
 | v4l2loopback from ublue **akmods**, tag matched to the base kernel | Prebuilt kmods (no akmod/compiler in the image). They fit one exact kernel, so the Justfile reads the base image's `ostree.linux` label and passes `AKMODS_IMAGE=...:main-45-<kernel>`; a mismatch fails the build at `dnf install` instead of shipping a module that won't load. |
@@ -48,9 +48,9 @@ build_files/
   05-cli.sh              zsh (login shell!), git, restic, everyday CLI tools (from the package audit)
   10-desktop.sh          Hyprland + Wayland tools, wf-recorder, swappy; whisper-cli + deep-filter for pugrec
   15-shell.sh            our Quickshell RPM + DankMaterialShell (avengemedia COPRs, this stage only) + brand fonts
-  20-gaming.sh           Lutris, Steam, gamescope, gamemode, MangoHud, 32-bit Mesa, ProtonPlus
-  30-dev.sh              Docker CE, VS Code, libvirt/QEMU, neovim, gh, adb, scrcpy
-  40-apps.sh             Chrome, 1Password, CoolerControl, OBS, ProtonVPN; onepassword sysusers
+  20-gaming.sh           Lutris, gamescope, gamemode, MangoHud, 32-bit graphics/audio libraries, ntsync
+  30-dev.sh              Docker CE, VS Code, libvirt/QEMU, neovim, gh, adb (scrcpy: a sandboxed Flatpak, built by the dotfiles)
+  40-apps.sh             Chrome, 1Password, CoolerControl, ProtonVPN; onepassword sysusers
   90-cleanup.sh          enable services, remove every build-time repo/COPR
 system_files/            copied over / at build time
   usr/libexec/pugpal-groups + pugpal-groups.service   wheel users -> docker, libvirt; applies changed fixed GIDs
@@ -354,6 +354,14 @@ PugPal is a personal project, not a FieldPal product.
 ## Troubleshooting log
 
 Dated entries, newest first. What broke, why, what fixed it.
+
+- **2026-12-28** - **Daily builds failed from 2026-12-24**: `dnf5 copr enable
+  zeno/scrcpy` got a 404 because its owner deleted the COPR. scrcpy left the
+  image (now a sandboxed Flatpak built by the dotfiles), and Steam, ProtonPlus
+  and OBS went too, so fewer third-party repos feed the build. Removing Steam's
+  RPM would also have dropped `ntsync-autoload` (only a weak dependency of it)
+  and the 32-bit libraries, so `20-gaming.sh` lists them. Next at risk: the
+  `avengemedia/*` COPRs are marked deprecated in favour of `duxlabs/*`.
 
 - **2026-12-21** - Daily builds had silently stayed on kernel 7.3.6 since
   2026-12-04: Universal Blue switched off its Fedora 44 (`gts`) builds

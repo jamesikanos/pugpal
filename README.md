@@ -1,7 +1,7 @@
 # PugPal
 
 A personal Fedora Atomic desktop image: [Universal Blue](https://universal-blue.org/)
-`silverblue-main` + Hyprland + Lutris/Steam gaming + Docker/VS Code dev tooling,
+`silverblue-main` + Hyprland + Lutris gaming + Docker/VS Code dev tooling,
 built with bootc and named after two pugs, Vinnie and Jesse.
 
 PugPal is a personal project. It borrows FieldPal's colours and fonts but is

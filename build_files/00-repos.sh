@@ -11,8 +11,6 @@ cp -v /ctx/repos/*.repo /etc/yum.repos.d/
 # Fedora's own repos do not ship Hyprland.
 for copr in \
     sdegler/hyprland \
-    wehagy/protonplus \
-    codifryed/CoolerControl \
-    zeno/scrcpy; do
+    codifryed/CoolerControl; do
     dnf5 -y copr enable "$copr"
 done

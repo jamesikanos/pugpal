@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gaming: Lutris (WoW), Steam, gamescope, and the 32-bit graphics stack Wine
+# Gaming: Lutris (WoW), gamescope, and the 32-bit graphics stack Wine
 # needs. The RX 9070 runs on Mesa/RADV, so no proprietary driver is involved.
 #
 # Lutris stays an RPM, not the Flatpak: the Flatpak keeps its data under
@@ -29,10 +29,34 @@ dnf5 -y install \
     mesa-dri-drivers.i686 \
     mesa-vulkan-drivers.i686 \
     vulkan-loader.i686 \
-    vulkan-tools \
-    protonplus
+    vulkan-tools
 
-# Steam comes from negativo17's fedora-steam repo (repos/negativo17-steam.repo).
-# The ublue base already uses negativo17 for multimedia and ships no RPM
-# Fusion, so this keeps a single third-party vendor for the media/gaming stack.
-dnf5 -y install steam steam-devices
+# Steam and ProtonPlus are not in the image: fewer third-party packages running
+# scriptlets as root in this build. Steam is a Flatpak away if ever needed. Its
+# RPM used to pull in the packages below, which Wine/Proton games can use too
+# (WoW has /dev/ntsync and the 32-bit Vulkan stack open), so keep them here.
+# steam-devices is Fedora's: controller udev rules.
+dnf5 -y install \
+    NetworkManager-libnm.i686 \
+    SDL3.i686 \
+    alsa-plugins-pulseaudio \
+    bzip2-libs.i686 \
+    fontconfig.i686 \
+    libICE.i686 \
+    libXext.i686 \
+    libXinerama.i686 \
+    libXtst.i686 \
+    libatomic.i686 \
+    libdrm.i686 \
+    libglvnd-glx.i686 \
+    libnsl.i686 \
+    libva.i686 \
+    libvdpau.i686 \
+    mesa-libEGL.i686 \
+    nss.i686 \
+    ntsync-autoload \
+    openal-soft.i686 \
+    pipewire-libs.i686 \
+    pulseaudio-libs.i686 \
+    steam-devices \
+    zenity

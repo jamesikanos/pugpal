@@ -19,8 +19,7 @@ dnf5 -y install \
     qemu-kvm \
     neovim \
     gh \
-    android-tools \
-    scrcpy
+    android-tools
 
 # From the package audit of the old install. Node 22 to match it (nvm in
 # /home covers other versions); Kubernetes/Azure tooling.
