@@ -15,9 +15,9 @@ check() { local desc="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$desc"; else
 echo "== packages"
 for p in hyprland hyprlock hypridle xdg-desktop-portal-hyprland uwsm waybar kitty \
          gnome-shell gdm \
-         lutris steam gamescope gamemode mangohud vulkan-loader.i686 mesa-vulkan-drivers.i686 protonplus \
-         docker-ce docker-compose-plugin docker-buildx-plugin code libvirt-daemon-kvm virt-manager neovim gh scrcpy \
-         google-chrome-stable 1password 1password-cli coolercontrold obs-studio proton-vpn-gnome-desktop; do
+         lutris gamescope gamemode mangohud vulkan-loader.i686 mesa-vulkan-drivers.i686 libglvnd-glx.i686 ntsync-autoload steam-devices \
+         docker-ce docker-compose-plugin docker-buildx-plugin code libvirt-daemon-kvm virt-manager neovim gh \
+         google-chrome-stable 1password 1password-cli coolercontrold proton-vpn-gnome-desktop; do
     check "$p" rpm -q "$p"
 done
 check "no kernel-devel (bcc uses kheaders; it never matched the kernel anyway)" bash -c '! rpm -q kernel-devel'
@@ -88,7 +88,7 @@ check "ujust pugpal-machine recipe" grep -q "^pugpal-machine:" /usr/share/ublue-
 check "VM-only sshd (never on real hardware)" grep -qx "ConditionVirtualization=vm" /usr/lib/systemd/system/pugpal-vm-ssh.service
 check "sshd itself not enabled" bash -c "! systemctl is-enabled sshd.service >/dev/null 2>&1"
 check "bootc install has a default root fs" grep -q "type = \"btrfs\"" /usr/lib/bootc/install/20-pugpal.toml
-check "no third-party repo files" bash -c '! ls /etc/yum.repos.d/ | grep -Ei "docker|vscode|chrome|1password|proton|steam|copr.*(hyprland|protonplus|coolercontrol|scrcpy)"'
+check "no third-party repo files" bash -c '! ls /etc/yum.repos.d/ | grep -Ei "docker|vscode|chrome|1password|proton|steam|copr.*(hyprland|protonplus|coolercontrol)"'
 
 exit $fail
 INNER
